@@ -9,6 +9,8 @@
 [core]
         excludesfile = ~/.gitignore
         editor = code --wait
+        fsmonitor = true
+        fscache = true
 [help]
         autocorrect = prompt
 
