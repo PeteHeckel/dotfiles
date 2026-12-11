@@ -1,0 +1,60 @@
+# This file is intended to be sourced from the shell startup script (.bashrc)
+# The function of this is to set the prompt for your shell. Key features implemented:
+#   - MSYS2 environment display (MINGW64 vs UCRT64 vs CLANG... etc)
+#   - Python virtual environment awareness
+# 
+# Git awareness has not been implemented because git calls take too long on
+# windows (~100ms which is too long for me to spam enter in the prompt)
+ 
+
+set_prompt() {
+	# Exit status of last command
+	local exit_status=$?
+
+	# Colours
+	local red green yellow blue magenta cyan orange grey violet lgrey no_colour
+	red=$'\e[31m'
+	green=$'\e[32m'
+	yellow=$'\e[33m'
+	blue=$'\e[34m'
+	magenta=$'\e[35m'
+	cyan=$'\e[36m'
+	orange=$'\e[38;5;208m'
+	grey=$'\e[37m'
+	violet=$'\e[95m'
+	lgrey=$'\e[96m'
+	no_colour=$'\e[0m'
+
+    # Get the shell environment - Either python or the MSYS environment
+    local __shellenv
+    if [ -n "$VIRTUAL_ENV" ]; then
+        __shellenv="venv"
+    else
+        __shellenv="${MSYSTEM}"
+    fi
+
+	PS1="\n\[$yellow\]$__shellenv "
+
+	# If $PWD starts with $HOME, replace the $HOME part with a tilde
+	if [[ $PWD == "$HOME"* || $PWD == "C:/msys64/${HOME}"* ]]; then
+		__cwd="~${PWD:${#HOME}}"
+	else
+		__cwd=$PWD
+	fi
+
+	# Working directory and coloured prompt
+	PS1+="\[$violet\]\$__cwd "
+
+	local sign_col
+	# Colour for prompt sign
+	if ((exit_status == 0)); then
+		sign_col=$green
+	else
+		sign_col=$red
+	fi
+    
+    PS1+="\n\[$sign_col\]\\$\[$no_colour\] "
+}
+
+# Set the actual prompt command
+PROMPT_COMMAND=('set_prompt' "${PROMPT_COMMAND[@]}")
