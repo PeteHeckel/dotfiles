@@ -28,7 +28,7 @@ set_prompt() {
     # Get the shell environment - Either python or the MSYS environment
     local __shellenv
     if [ -n "$VIRTUAL_ENV" ]; then
-        __shellenv="venv"
+        __shellenv="(venv)"
     else
         __shellenv="${MSYSTEM}"
     fi
